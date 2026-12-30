@@ -91,6 +91,13 @@ In `lines.json`, a passage can have:
 
 Every take uses ElevenLabs credits. When the credits are gone, `tools/voice.py NAME --draft` still makes a silent version, so you can draw the storyboard first.
 
+## A voice made on the ElevenLabs website
+
+Use this when the API refuses the voice, for example on a free plan.
+
+1. `python3 tools/import_voice.py NAME --text` prints the text to paste into the website.
+2. Download the MP3, then run `python3 tools/import_voice.py NAME voice.mp3`. It finds the time of every word, checks that the whole script is there, and makes the voice files without using credits.
+
 ## If something is wrong
 
 The tools name the mistake: a word that is not in the line, a move or sound that does not exist, or a view shorter than 0.25 seconds.
