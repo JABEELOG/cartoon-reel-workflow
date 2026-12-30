@@ -1,0 +1,16 @@
+{
+  "title": "Bakit late si Juan?",
+  "voice": { "model": "eleven_v4", "language": "fil", "stability": 0.30, "similarity_boost": 0.80, "style": 0.55, "use_speaker_boost": true, "takes": 2 },
+  "passages": [
+    { "take": 0, "lines": [
+      { "id": "hk", "who": "narr", "hook": true, "text": "Bakit late si Juan?", "say": "[teasing] Bakit late si Juan?" } ] },
+    { "take": 0, "lines": [
+      { "id": "n1", "who": "narr", "text": "Late na naman si Juan, kaya hinarang siya ni Nanay.", "say": "[storyteller, amused] Late na naman si Juan, kaya hinarang siya ni Nanay." },
+      { "id": "m1", "who": "nanay", "text": "\"Juan! Bakit ngayon ka lang?\"", "say": "[angry mother] Juan! Bakit ngayon ka lang?" },
+      { "id": "j1", "who": "juan", "text": "\"Kasi po, may karatula sa daan.\"", "say": "[innocent] Kasi po, may karatula sa daan." } ] },
+    { "take": 0, "lines": [
+      { "id": "m2", "who": "nanay", "text": "\"Ano naman ang nakasulat?\"", "say": "[suspicious] Ano naman ang nakasulat?" },
+      { "id": "j2", "who": "juan", "text": "\"School zone po, dahan-dahan!\"", "say": "[proud, laughing] School zone po, dahan-dahan!" },
+      { "id": "n2", "who": "narr", "text": "At si Nanay, hindi na nakasagot.", "say": "[deadpan] At si Nanay, hindi na nakasagot." } ] }
+  ]
+}

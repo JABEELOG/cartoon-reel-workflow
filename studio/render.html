@@ -1,0 +1,4 @@
+<!DOCTYPE html><body><script type="module">
+import { load } from './engine.js'; const q = new URLSearchParams(location.search);
+try { const E = await load('/story/story.js', '/story/voice.json', JSON.parse(q.get('config') || '{}')); window.total = E.TOTAL; window.marks = E.marks; window.ev = E.events(); const draw = await E.setup(+q.get('w') || 810, +q.get('h') || 1440); window.shot = t => draw(t).toDataURL('image/jpeg', .93); window.ready = 1; } catch (e) { window.failed = String(e.stack || e); }
+</script>

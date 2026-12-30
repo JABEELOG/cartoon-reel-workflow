@@ -1,0 +1,32 @@
+// node tools/render.js <story> sheet   -> three stills of every view + a contact sheet + b-roll report (about a minute)
+// node tools/render.js <story> video   -> the finished mp4, checked
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), os = require('os'), { spawn, spawnSync } = require('child_process'), serve = require('./server.js');
+const ROOT = path.join(__dirname, '..'), [, , name, mode = 'sheet', from, to, file] = process.argv; if (!name) { console.log('Usage: node tools/render.js <story> sheet|video'); process.exit(1); }
+const dir = [path.resolve(name), path.join(ROOT, 'stories', name), path.join(ROOT, 'examples', name)].find(d => fs.existsSync(path.join(d, 'story.js'))); if (!dir) { console.log('No story called ' + name); process.exit(1); }
+if (!fs.existsSync(path.join(dir, 'voice.json'))) { console.log('Make the voice first: python3 tools/voice.py ' + name + ' --draft'); process.exit(1); }
+const read = f => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')); } catch { return {}; } }, cfg = { ...read('config.example.json'), ...read('config.local.json') }, id = path.basename(dir), CACHE = path.join(ROOT, '.cache', id), OUT = path.resolve(ROOT, cfg.outputFolder || 'out', id);
+for (const d of [CACHE, OUT]) fs.mkdirSync(d, { recursive: true });
+const run = (c, a, o = {}) => { const r = spawnSync(c, a, { encoding: 'utf8', maxBuffer: 1 << 28, ...o }); if (r.error || r.status) { console.log(r.error?.message || r.stderr || r.stdout); process.exit(1); } return r.stdout; }, PY = process.env.PYTHON || (process.platform == 'win32' ? 'python' : 'python3');
+async function open(w, h) {
+  const s = await serve(0, dir), br = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), g = await br.newPage();
+  await g.goto(`http://127.0.0.1:${s.address().port}/studio/render.html?w=${w}&h=${h}&config=${encodeURIComponent(JSON.stringify({ shirtName: cfg.shirtName }))}`); await g.waitForFunction('window.ready||window.failed', null, { timeout: 90000 });
+  const bad = await g.evaluate('window.failed'); if (bad) { console.log('The story has a mistake:\n' + bad); process.exit(1); }
+  const miss = [...new Set((await g.evaluate('ev')).ev.map(x => x[1]))].filter(k => !fs.existsSync(k.startsWith('voice/') ? path.join(dir, k + '.mp3') : path.join(ROOT, 'studio', 'audio', k + '.mp3'))); if (miss.length) { console.log('No sound called: ' + miss.join(', ')); process.exit(1); }
+  return { g, shot: async t => Buffer.from((await g.evaluate(t => shot(t), t)).split(',')[1], 'base64'), close: async () => { await br.close(); s.close(); } }; }
+function report(m) { const br = m.filter(x => x[2]); let last = 0, worst = 0, at = 0; for (const [a, e] of [...br, [m.at(-1)[1], 0]]) { if (a - last > worst) { worst = a - last; at = last; } last = e; } console.log(`${m.length} views, ${br.length} b-rolls, longest stretch without one: ${worst.toFixed(1)} s (from ${at.toFixed(1)} s)${worst > 5 ? '   <-- TOO LONG, keep it under 5 s' : ''}`); return worst; }
+async function sheet() {
+  const p = await open(360, 640), m = await p.g.evaluate('marks'), d = path.join(CACHE, 'stills'); fs.rmSync(d, { recursive: true, force: true }); fs.mkdirSync(d, { recursive: true }); let n = 0; for (const [a, b] of m) for (const f of [.18, .55, .92]) fs.writeFileSync(path.join(d, String(n++).padStart(3, '0') + '.jpg'), await p.shot(a + (b - a) * f)); await p.close();
+  const cols = 12, per = cols * 4, files = []; for (let i = 0; i * per < n; i++) { const f = path.join(OUT, `sheet-${i + 1}.jpg`); run('ffmpeg', ['-v', 'error', '-y', '-start_number', String(i * per), '-framerate', '1', '-i', path.join(d, '%03d.jpg'), '-vf', `scale=160:-1,tile=${cols}x4:padding=2`, '-frames:v', '1', '-q:v', '3', f]); files.push(f); }
+  report(m); console.log('Look at every picture before rendering:\n' + files.join('\n')); }
+async function part() {
+  const p = await open(810, 1440), ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-crf', '17', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', file]); ff.stderr.on('data', d => console.log('' + d));
+  for (let i = +from; i < +to; i++) if (!ff.stdin.write(await p.shot(i / 30))) await new Promise(r => ff.stdin.once('drain', r)); ff.stdin.end(); await new Promise(r => ff.on('close', r)); await p.close(); }
+async function video() {
+  const t0 = Date.now(), p = await open(90, 160), ev = await p.g.evaluate('ev'), m = await p.g.evaluate('marks'); await p.close(); const worst = report(m), N = Math.round(ev.total * 30), n = Math.max(1, Math.min(3, os.cpus().length - 1)); fs.writeFileSync(path.join(CACHE, 'events.json'), JSON.stringify(ev));
+  console.log(`Rendering ${N} frames in ${n} parts. This takes several minutes.`); const parts = Array.from({ length: n }, (_, i) => [Math.round(N * i / n), Math.round(N * (i + 1) / n), path.join(CACHE, `part${i}.mp4`)]);
+  await Promise.all(parts.map(a => new Promise((ok, no) => { const c = spawn(process.execPath, [__filename, dir, 'part', ...a.map(String)], { stdio: 'inherit' }); c.on('close', x => x ? no(Error('a part failed')) : ok()); })));
+  for (const [a, b, f] of parts) { const k = +run('ffprobe', ['-v', 'error', '-show_entries', 'stream=nb_frames', '-of', 'csv=p=0', f]); if (k != b - a) { console.log(`Part is short: ${k} of ${b - a} frames`); process.exit(1); } }
+  run(PY, [path.join(__dirname, 'mix.py'), dir], { stdio: ['ignore', 'inherit', 'inherit'] }); fs.writeFileSync(path.join(CACHE, 'parts.txt'), parts.map(x => `file '${path.basename(x[2])}'`).join('\n')); const out = path.join(OUT, id + '.mp4');
+  run('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', path.join(CACHE, 'parts.txt'), '-i', path.join(CACHE, 'mix.wav'), '-c:v', 'libx264', '-crf', '21', '-preset', 'fast', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-af', 'loudnorm=I=-14:TP=-1.5', '-ar', '48000', '-movflags', '+faststart', out]);
+  run(PY, [path.join(__dirname, 'check.py'), out, String(N)], { stdio: ['ignore', 'inherit', 'inherit'] }); console.log(`${out}\nMade in ${((Date.now() - t0) / 60000).toFixed(1)} minutes.`); if (worst > 5) console.log('Reminder: one stretch has no b-roll for more than 5 seconds.'); }
+({ sheet, video, part })[mode]().catch(e => { console.log(e.message); process.exit(1); });

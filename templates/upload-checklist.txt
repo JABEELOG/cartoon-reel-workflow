@@ -1,0 +1,18 @@
+UPLOAD CHECKLIST (Facebook Reels and Instagram Reels)
+
+1. Upload VIDEO.mp4 as a Reel. It is already vertical, 1080 x 1920.
+
+2. Open caption.txt, copy everything, and paste it as the caption.
+
+3. Turn ON the AI label before you post.
+   The cartoon alone would not need it, but the voice is a realistic AI voice,
+   and Meta asks for the label on realistic-sounding AI audio.
+
+4. Keep the caption clean. Do not add:
+   - "Like and share", "Tag a friend", "Comment 1", "Type YES" (engagement bait)
+   - more than 5 hashtags, or hashtags that are not about the video
+   - links, or whole sentences in capital letters
+
+5. Do not post the same video again and again on many pages or accounts.
+
+These rules were checked in December 2026. Meta changes them, so check again.

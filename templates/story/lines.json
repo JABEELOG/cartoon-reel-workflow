@@ -1,0 +1,10 @@
+{
+  "title": "Title of the video",
+  "voice": { "model": "eleven_v4", "language": "fil", "stability": 0.30, "similarity_boost": 0.80, "style": 0.55, "use_speaker_boost": true, "takes": 2 },
+  "passages": [
+    { "take": 0, "lines": [
+      { "id": "hk", "who": "narr", "hook": true, "text": "Hook line that teases the story", "say": "[teasing] Hook line that teases the story" } ] },
+    { "take": 0, "lines": [
+      { "id": "n1", "who": "narr", "text": "Put your script here, exactly as you want it said.", "say": "[storyteller, amused] Put your script here, exactly as you want it said." } ] }
+  ]
+}

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Character viewer</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap">
+<style>
+:root{--ink:#22060f;--paper:#fff8e6;--straw:#f0c75e;--red:#c9362b;--sky:#8cc3ea;--indigo:#35588d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:light;background:var(--paper);color:var(--ink);font:500 16px/1.5 'Baloo 2',system-ui,sans-serif;overflow-x:clip}
+#stage{position:relative;height:min(100svh,920px);min-height:620px;background:var(--sky);overflow:hidden}
+#view{position:absolute;inset:0;touch-action:pan-y;cursor:grab}#view:active{cursor:grabbing}#view canvas{display:block;width:100%;height:100%}
+h1{position:absolute;left:24px;top:14px;margin:0;font-size:clamp(30px,4vw,46px);font-weight:800;line-height:1.05;color:#fffdf2;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;pointer-events:none}
+#panel{position:absolute;right:20px;top:20px;bottom:20px;width:340px;overflow-y:auto;background:var(--paper);border:3px solid var(--ink);border-radius:18px;padding:14px 16px 16px}
+#panel h2{font-size:18px;font-weight:700;line-height:1.2;margin:16px 0 8px}#panel h2:first-child{margin-top:0}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button,.file{font:600 16px/1.2 'Baloo 2',system-ui,sans-serif;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:12px;min-height:44px;padding:8px 13px;cursor:pointer;display:inline-flex;align-items:center;text-align:start}
+button:hover,.file:hover{background:#ffeeb8}button[aria-pressed=true]{background:var(--straw)}
+#cast button[aria-pressed=true]{background:var(--red);color:#fff}
+button:focus-visible,input:focus-visible,.file:focus-within{outline:3px solid var(--indigo);outline-offset:2px}
+#lines button{width:100%}form{display:flex;gap:8px;margin-top:8px}
+input[type=text]{flex:1;font:500 16px 'Baloo 2',system-ui,sans-serif;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:12px;padding:8px 12px;min-height:44px}
+.file{width:100%;margin-top:8px;position:relative}.file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+#note{font-size:14px;margin:8px 0 0}
+#bubble{position:absolute;left:24px;bottom:28px;width:calc(100% - 408px);pointer-events:none;text-align:center;font-size:clamp(26px,3.6vw,46px);font-weight:800;line-height:1.1;color:#fffdf2;-webkit-text-stroke:8px var(--ink);paint-order:stroke fill}
+#wait{position:absolute;left:24px;top:50%;width:calc(100% - 408px);text-align:center;font-weight:700;font-size:20px}
+main{background:var(--straw);padding:44px 24px 56px}main>*{max-width:1192px;margin-inline:auto}
+main h2{font-size:clamp(28px,3.6vw,40px);line-height:1.08;font-weight:800;margin-top:0;margin-bottom:22px}
+#beats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 40px}
+#beats h3{margin:0 0 4px;font-size:20px;line-height:1.2}#beats p{margin:0 0 10px;max-width:60ch}
+.bar{display:flex;height:40px;border:3px solid var(--ink);border-radius:10px;overflow:hidden;font-size:14px;font-weight:700;line-height:1.1}
+.bar i{font-style:normal;display:flex;align-items:center;justify-content:center;text-align:center;border-right:3px solid var(--ink);padding:0 4px}.bar i:last-child{border:0}
+footer{background:var(--ink);color:#ffeeb8;padding:22px 24px}footer p{max-width:1192px;margin:0 auto}
+@media(max-width:820px){#stage{height:auto;min-height:0;overflow:visible;background:var(--paper)}#view{position:sticky;top:0;z-index:2;inset-inline:auto;bottom:auto;height:46svh;min-height:300px;background:var(--sky);border-bottom:3px solid var(--ink)}
+#panel{position:static;width:auto;border-width:0 0 3px;border-radius:0;padding:16px}#bubble,#wait{left:12px;width:calc(100% - 24px)}#bubble{bottom:10px}#wait{top:22svh;z-index:3}h1{left:16px;z-index:3}#beats{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<section id="stage"><div id="view" aria-label="3D view of the characters. Drag sideways to turn."><div id="bubble" aria-live="polite"></div></div><h1>Characters</h1><div id="wait">Loading the characters…</div>
+<div id="panel">
+<h2>Character</h2><div class="row" id="cast"></div>
+<h2>Move</h2><div class="row" id="moves"></div>
+<h2>Talk</h2><div class="row" id="lines"></div>
+<form id="sayform"><input type="text" id="typed" maxlength="90" aria-label="Line to say" placeholder="Type a line" autocomplete="off"><button id="sayit">Say it</button></form>
+<label class="file"><span id="filename">Use your own voice recording</span><input type="file" id="voice" accept="audio/*"></label><p id="note" role="status"></p>
+<h2>Study</h2><div class="row"><button id="play" aria-pressed="false">Pause</button><button id="face" aria-pressed="false">Face close-up</button><button id="bones" aria-pressed="false">Show bones</button><button id="sound" aria-pressed="true">Sound effects</button></div>
+<div class="row" id="speed" style="margin-top:8px"></div>
+</div></section>
+<main><h2>Snap into a pose, then drift</h2><div id="beats"></div></main>
+<footer><p>The mouth, pose and running timings were read frame by frame from the reference reel. The dip before the scare, the wave, the mano and the joke moves were added for these characters. The joke cast speaks with an ElevenLabs voice, the family voices are computer speech standing in for real actors, and all sound effects were made from scratch.</p></footer>
+<script type="module">
+import * as THREE from './three.module.js';
+import {buildCharacter,CAST,FAMILY,JOKE,MOVES,mouthAt,textToTrack,audioToTrack} from './character.js';
+import {buildStage} from './stage.js';
+import {heaven} from './props.js';
+const $=i=>document.getElementById(i),ids=[...FAMILY,...JOKE,'pranses','magician'],GROUP={all:FAMILY,joke:JOKE},small=matchMedia('(max-width:820px)'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const LABEL={Idle:'Idle',Guard:'On guard',Walk:'Walk',Run:'Run',Point:'Point',Wave:'Wave',Mano:'Mano',Shout:'Shout',Startled:'Startled',Panic:'Panic',HatPop:'Hat pop',Explain:'Explain',Scratch:'Scratch head',Stomp:'Stomp',Hang:'Hang on',Fall:'Fall',Jacks:'Jumping jacks',Slip:'Slip',Lift:'Lift',Throw:'Throw',Clutch:'Clutch chest',Crouch:'Crouch',Sit:'Sit',Fart:'Umutot',Think:'Think',Cheer:'Cheer',Droop:'Sad',Laugh:'Laugh',Float:'Float',Carry:'Carry',Rage:'Angry',Taunt:'Tease',Peer:'Peer'};
+const group=()=>GROUP[S.who],fits=(n,id)=>n!='HatPop'||CAST[id].hat;
+const S={who:'kuya',move:'Idle',spd:1,play:!calm,face:false,bones:false,sound:true,yaw:0};
+/* ---- what the reel does, as bars: [label, share, colour] ---- */
+const beats=[
+['The mouth opens once per syllable','It glides from a small frown to wide open and back in about 7 frames. Louder syllables open wider, and it always returns to the resting shape between words.',[['Open, 2 to 4 frames',42,'#fff'],['Close, 3 to 4 frames',42,'#f6a79f'],['Rest',16,'#fff']]],
+['Poses hit fast and then creep','An arm swings to its new place in 0.2 to 0.6 seconds. The body then keeps drifting slowly for about a second, so it never freezes.',[['Snap',27,'#e8685c'],['Slow drift',73,'#fff']]],
+['A scare squashes before it stretches','The body dips and the eyes shut, then the arms fly up, the brows jump and a sweat drop appears. The shaking fades as the pose settles.',[['Dip',10,'#fff'],['Arms up',18,'#e8685c'],['Shake',42,'#f6a79f'],['Settle',30,'#fff']]],
+['Running is a step every 0.3 seconds','The body leans forward, bounces on every step and twists shoulders against hips. The head stays level so the face is always readable.',[['Left step',50,'#fff'],['Right step',50,'#9fc1e8']]]];
+$('beats').innerHTML=beats.map(([h,p,b])=>`<div><h3>${h}</h3><p>${p}</p><div class="bar">${b.map(([l,w,c])=>`<i style="width:${w}%;background:${c}">${l}</i>`).join('')}</div></div>`).join('');
+
+const renderer=new THREE.WebGLRenderer({antialias:true}),scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.1,80);
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,small.matches?1.6:2));$('view').append(renderer.domElement);buildStage(scene,renderer,{leaves:small.matches?5000:9000,shadow:small.matches?1024:2048});
+// the family lives in the forest; the joke cast stands at heaven's gate, as in the script
+const forest=scene.children.filter(o=>o.isMesh),fog=scene.fog;let sky=null;
+const backdrop=joke=>{if(joke&&!sky){sky=heaven();sky.podium.visible=false;sky.position.z=-.4;scene.add(sky)}if(sky)sky.visible=joke;forest.forEach(o=>o.visible=!joke);scene.fog=joke?null:fog};
+const rigs={},helpers={};
+const boneMat=new THREE.MeshBasicMaterial({color:'#fff8e6',depthTest:false,transparent:true}),boneInk=new THREE.MeshBasicMaterial({color:'#c9362b',depthTest:false,transparent:true}),UP=new THREE.Vector3(0,1,0);
+function skeleton(r){const out=[],mk=(b,g,m,o)=>{const x=new THREE.Mesh(g,m);x.renderOrder=o;x.visible=false;x.userData.bone=1;b.add(x);out.push(x);return x};
+  for(const b of r.skel.bones){mk(b,new THREE.SphereGeometry(.030,14,10),boneInk,60);for(const c of b.children.filter(c=>c.isBone&&c.name!='hat')){const l=c.position.length();for(const [w,m,o] of [[.026,boneInk,58],[.017,boneMat,59]]){const x=mk(b,new THREE.CylinderGeometry(w*.55,w,l,8),m,o);x.position.copy(c.position).multiplyScalar(.5);x.quaternion.setFromUnitVectors(UP,c.position.clone().normalize())}}}return out}
+const rig=id=>rigs[id]??=(()=>{const r=buildCharacter(id);scene.add(r.root);helpers[id]=skeleton(r);r.now={n:'Idle',t:0};r.was=null;r.mix=1;r.next=1+Math.random()*2;return r})();
+const SPOT={lola:[-1.0,.2,.2],nanay:[-.52,-.7,.08],bunso:[.05,.42,0],tatay:[.44,-.75,-.08],kuya:[1.0,.12,-.18],amerikano:[-1.05,.1,.15],pedro:[-.36,-.75,.05],hapon:[.36,.2,0],juan:[1.05,.05,-.15]};
+const active=()=>group()||[S.who];
+
+/* ---- sound ---- */
+let ctx,bufs={},LINES={},talk=null;
+const audio=()=>{ctx??=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state=='suspended')ctx.resume();return ctx};
+const load=async n=>bufs[n]??=await (async()=>ctx.decodeAudioData(await (await fetch(`audio/${n}.mp3`)).arrayBuffer()))().catch(()=>null);
+const FX=[...new Set(Object.values(MOVES).flatMap(m=>m.sfx.map(s=>s[1])))];
+const sfx=(n,g)=>{if(!S.sound||!ctx||!bufs[n]?.duration)return;const s=ctx.createBufferSource(),v=ctx.createGain();s.buffer=bufs[n];s.playbackRate.value=Math.max(.5,S.spd);v.gain.value=g*(talk?.25:.5);s.connect(v).connect(ctx.destination);s.start()};
+const wake=()=>{audio();FX.forEach(load)};
+function babble(track,f0){          // a toy voice for typed lines: buzz through two resonators per letter
+  const sr=ctx.sampleRate,b=ctx.createBuffer(1,Math.ceil((track.dur+.1)*sr),sr),x=b.getChannelData(0),F={a:[820,1250],e:[520,1950],i:[320,2350],o:[480,880],u:[340,760],y:[320,2300]},N={m:1,n:1,l:1,r:1,g:1,w:1,b:1,d:1,j:1,'ñ':1};let ph=0,a1=0,a2=0,b1=0,b2=0,f=[500,1500],am=0,k=0;const K=track.keys;
+  const res=(s,y1,y2,fr,bw)=>{const r=Math.exp(-Math.PI*bw/sr);return s*(1-r)+2*r*Math.cos(2*Math.PI*fr/sr)*y1-r*r*y2};
+  for(let i=0;i<x.length;i++){const t=i/sr;while(k<K.length-1&&t>=K[k+1][0])k++;const c=t<K[0][0]?'':K[k][3]||'',V=F[c],tg=V?1:N[c]?.45:/[a-z]/.test(c)?.12:0,z=V||[380,1300];am+=(tg-am)*.0022;f[0]+=(z[0]-f[0])*.0016;f[1]+=(z[1]-f[1])*.0016;
+    const p=f0*(1+.10*Math.sin(t*5.2)+.16*(1-t/track.dur));ph=(ph+p/sr)%1;let s=(1-2*ph)*am;if(/[stkhpfc]/.test(c))s+=(Math.random()*2-1)*.35;const u=res(s,a1,a2,f[0],90);a2=a1;a1=u;const w=res(s,b1,b2,f[1],130);b2=b1;b1=w;x[i]=u*1.5+w*.9}
+  let m=0;for(const v of x)m=Math.max(m,Math.abs(v));for(let i=0;i<x.length;i++)x[i]*=.7/(m||1);return b}
+const hush=()=>{if(talk?.src)try{talk.src.stop()}catch{}talk=null;$('bubble').textContent=''};
+function speak(id,track,text,buf){hush();const T={id,track,t:0,src:null};if(buf){const s=ctx.createBufferSource();s.buffer=buf;s.playbackRate.value=S.spd;s.connect(ctx.destination);s.start();T.src=s}talk=T;$('bubble').textContent=text;S.play=true;ui()}
+
+/* ---- controls ---- */
+const btn=(k,l,on,data)=>`<button id="${data}-${k}" data-${data}="${k}" aria-pressed="${on}">${l}</button>`;
+function ui(){
+  $('cast').innerHTML=[...FAMILY.map(k=>[k,CAST[k].name]),['all','Whole family'],...JOKE.map(k=>[k,CAST[k].name]),['joke','Whole joke cast'],...['pranses','magician'].map(k=>[k,CAST[k].name])].map(([k,l])=>btn(k,l,S.who==k,'who')).join('');
+  $('moves').innerHTML=Object.keys(MOVES).filter(m=>active().some(id=>fits(m,id))).map(m=>btn(m,LABEL[m],S.move==m,'move')).join('');
+  $('lines').innerHTML=Object.entries(LINES).filter(([k,l])=>active().includes(l.who)&&(!group()||k.endsWith('1'))).map(([k,l])=>`<button id="line-${k}" data-line="${k}">${group()?CAST[l.who].name+': ':''}${l.text}</button>`).join('');
+  $('speed').innerHTML=[[1,'Full speed'],[.5,'Half'],[.25,'Quarter']].map(([v,l])=>`<button id="spd-${v*100}" data-spd="${v}" aria-pressed="${S.spd==v}">${l}</button>`).join('');
+  $('play').textContent=S.play?'Pause':'Play';for(const k of ['face','bones','sound'])$(k).setAttribute('aria-pressed',S[k]);
+}
+function go(m){for(const id of ids){const r=rigs[id];if(!r)continue;const n=fits(m,id)?m:'Startled';r.was={...r.now};r.now={n,t:group()&&MOVES[n].loop?-Math.random()*.3:0};r.mix=0}}
+const pick=w=>{S.who=w;backdrop(w=='joke'||JOKE.includes(w));if(!active().some(id=>fits(S.move,id)))S.move='Startled';hush();active().forEach(rig);for(const id in rigs){const on=active().includes(id),r=rigs[id],p=(group()&&SPOT[id])||[0,0,0];r.root.visible=on;r.root.position.set(p[0],0,p[1]);r.root.rotation.y=p[2]}go(S.move)};
+$('panel').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.id=='sayit')return;wake();const d=b.dataset,id=b.id;
+  if(d.who)pick(d.who);else if(d.move){S.move=d.move;S.play=true;go(d.move)}else if(d.spd){S.spd=+d.spd;if(talk?.src)talk.src.playbackRate.value=S.spd}
+  else if(id=='play'){S.play=!S.play;if(!S.play)hush()}else if(id in S)S[id]=!S[id];
+  else if(d.line){const l=LINES[d.line],bf=await load('v_'+d.line);speak(l.who,l,l.text,bf);$(id)?.focus();return}
+  ui();$(id)?.focus()});
+$('sayform').addEventListener('submit',e=>{e.preventDefault();const t=$('typed').value.trim();if(!t){$('note').textContent='Type a line first.';return}wake();const id=active()[0],tr=textToTrack(t);$('note').textContent='';speak(id,tr,t,babble(tr,{kuya:135,bunso:270,nanay:215,tatay:100,lola:180,juan:140,amerikano:118,hapon:150,pedro:90}[id]))});
+$('voice').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;wake();$('note').textContent='Reading the recording…';try{const b=await ctx.decodeAudioData(await f.arrayBuffer());const tr=audioToTrack(b.getChannelData(0),b.sampleRate);$('filename').textContent=f.name;$('note').textContent=`Lip sync made from ${b.duration.toFixed(1)} seconds of audio. Choose the file again to replay it.`;speak(active()[0],tr,'',b)}catch{$('note').textContent='That file could not be read as audio. Try an MP3, M4A or WAV recording.'}e.target.value=''});
+let drag=null;$('view').addEventListener('pointerdown',e=>{drag=[e.clientX,S.yaw];$('view').setPointerCapture(e.pointerId)});$('view').addEventListener('pointermove',e=>{if(drag)S.yaw=drag[1]-(e.clientX-drag[0])*.008});for(const n of ['pointerup','pointercancel'])$('view').addEventListener(n,()=>drag=null);
+
+/* ---- camera and loop ---- */
+const eye=new THREE.Vector3(),look=new THREE.Vector3(),wantE=new THREE.Vector3(),wantL=new THREE.Vector3();let first=true;
+function size(){const w=$('view').clientWidth,h=$('view').clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;const pw=small.matches?0:372;cam.setViewOffset(w,h,pw/2,0,w,h);S.free=(w-pw)/h;cam.updateProjectionMatrix()}
+new ResizeObserver(size).observe($('view'));
+function frame(dt){
+  const all=!!group(),c=all?1.1:CAST[S.who].scale,run=S.play?dt*S.spd:0;
+  if(talk){talk.t+=S.play?dt*S.spd:0;if(talk.t>talk.track.dur+.35)hush()}
+  for(const id of active()){const r=rigs[id],rate=CAST[id].pep||1,a=r.now,m=MOVES[a.n],p=a.t;a.t+=run*rate;r.mix=Math.min(1,r.mix+run/.16);if(r.was)r.was.t+=run*rate;
+    for(const [t,n,g] of m.sfx){const L=m.len,k0=m.loop?Math.floor((p-t)/L):p>=t?0:-1,k1=m.loop?Math.floor((a.t-t)/L):a.t>=t?0:-1;if(k1>k0&&run&&p>=0)sfx(n,all?g*.4:g)}
+    if(!m.loop&&a.t>m.len+.5){r.was={...a};r.now={n:'Idle',t:0};r.mix=0;if(id==active()[0]){S.move='Idle';ui()}}
+    const e=r.mix*r.mix*(3-2*r.mix);r.show(e<1&&r.was?[[r.now.n,r.now.t,e],[r.was.n,r.was.t,1-e]]:[[r.now.n,r.now.t,1]]);
+    if(talk?.id==id){const T=talk,k=Math.max(0,Math.min(1,(T.t+.02)/.1,(T.track.dur+.3-T.t)/.15));r.speak(mouthAt(T.track,T.t),k,T.t)}
+    r.next-=run;if(r.next<0){r.blink(Math.abs(r.next)<.12?.1:1);if(r.next<-.12)r.next=1.6+Math.random()*2.6}
+  }
+  for(const id in helpers){const on=S.bones&&active().includes(id);if(helpers[id].on===on)continue;helpers[id].on=on;rigs[id].root.traverse(o=>{if(!o.isMesh)return;if(o.userData.bone){o.visible=on;return}if(!o.userData.k){o.userData.k=1;o.material=o.material.clone()}o.material.transparent=on;o.material.opacity=on?.55:1;o.material.needsUpdate=true})}
+  const f=S.free||1,fit=Math.max(1,(all?1.75:.92)/f);let d=(all?5.6:S.face?2.75:5.6)*(S.face&&!all?Math.max(1,.86/f):fit)*(all?1:.35+.65*c),y=(all?1.12:S.face?1.72:1.17)*c;if(!all&&S.who=='bunso'&&S.face)y*=1.07;
+  wantL.set(0,y,0);wantE.set(Math.sin(S.yaw)*d,y+.12,Math.cos(S.yaw)*d);const k=first||calm?1:1-Math.exp(-dt*7);first=false;eye.lerp(wantE,k);look.lerp(wantL,k);cam.position.copy(eye);cam.lookAt(look);renderer.render(scene,cam)}
+let last=0;const tick=n=>{const dt=Math.min(.05,(n-last)/1000||0);last=n;frame(dt);requestAnimationFrame(tick)};
+async function start(s){if(s?.who){for(const k of ['who','move','spd','face','bones','sound'])if(k in s)S[k]=s[k];if(s.typed)$('typed').value=s.typed}
+  LINES={};
+  size();pick(S.who);ui();$('wait').remove();requestAnimationFrame(tick);window.S=S}
+start();
+</script></body></html>

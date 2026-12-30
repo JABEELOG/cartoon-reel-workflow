@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{title}}</title>
+<style>
+@font-face{font-family:Anton;src:url(anton.woff2) format("woff2")}
+:root{color-scheme:light dark;--sky:light-dark(#9fd6f7,#14294f);--ground:light-dark(#fff,#0f1d38);--ink:light-dark(#1d1526,#f6f1e4);--gold:#f6c22e}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--ground);color:var(--ink);font:500 17px/1.55 system-ui,sans-serif}
+header,main{padding:clamp(28px,5vw,64px) max(5vw,16px)}header{background:var(--sky)}.in{max-width:1000px;margin:auto}
+.top{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
+h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.08;margin:0 0 18px}h1{font-size:clamp(36px,6vw,58px)}h2{font-size:34px}
+video{width:100%;aspect-ratio:9/16;display:block;background:#1d1526;border:5px solid var(--gold);border-radius:22px}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 18px}a.b,button{font:800 17px/1.2 system-ui,sans-serif;min-height:48px;padding:13px 20px;border-radius:14px;border:3px solid var(--ink);background:transparent;color:var(--ink);text-decoration:none;cursor:pointer}
+.main,button[aria-pressed=true]{background:var(--gold)!important;color:#1d1526!important;border-color:#1d1526!important}:focus-visible{outline:3px solid #b3202a;outline-offset:3px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;border:3px solid var(--ink);border-radius:18px;padding:20px;margin:0 0 16px}
+@media(max-width:640px){.top{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><div class="in top"><video controls playsinline preload="metadata" poster="poster.jpg" src="{{name}}/{{name}}.mp4"></video>
+<div><h1>{{title}}</h1><div class="row"><a class="b main" href="{{name}}.zip" download>Download the folder (.zip)</a><a class="b" href="{{name}}/{{name}}.mp4" download>Video only (.mp4)</a></div><p>The folder has the video, ready captions and an upload checklist.</p></div></div></header>
+<main><div class="in"><h2>Copy a caption</h2><div class="row" id="pick"></div><pre id="text"></pre><button class="main" id="copy">Copy caption</button>
+<h2 style="margin-top:44px">Before you post</h2><p>Turn on the AI label: the voice is a realistic AI voice. The other rules are in upload-checklist.txt.</p></div></main>
+<script>{const C={{captions}},N=['Best one','Short','Story'],$=i=>document.getElementById(i),show=i=>{$('text').textContent=C[i];[...$('pick').children].forEach((b,j)=>b.setAttribute('aria-pressed',i==j));$('copy').textContent='Copy caption'};
+$('pick').innerHTML=C.map((_,i)=>`<button>${N[i]||'Caption '+(i+1)}</button>`).join('');$('pick').onclick=e=>{const b=e.target.closest('button');if(b)show([...$('pick').children].indexOf(b))};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('text').textContent);$('copy').textContent='Copied'}catch{getSelection().selectAllChildren($('text'))}};show(0)}</script>
+</body></html>

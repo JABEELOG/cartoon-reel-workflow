@@ -1,0 +1,74 @@
+# How to write story.js
+
+A story is a list of **shots**. A shot plays one or more voice lines. Inside a shot are **views**, and each view is one camera angle.
+
+```js
+export default ({ b, word, lerp, io, cl }) => ({
+  title: ['FIRST ROW', 'SECOND ROW'],      // big words over the hook
+  gold: /juan|nanay/i,                     // caption words that turn gold
+  labels: { sign: 'HULAAN MO!' },          // words painted on sets
+  hook: [ /* shots before the story */ ],
+  shots: [
+    { k: ['n1'], pre: .1, post: .3, v: (T, W) => [
+      [0,                { set: 'road', cam: [...], ch: t => [...] }],
+      [W('n1', 'kotse'), b({ set: 'pop', cam: [...] })]
+    ]}
+  ]
+});
+```
+
+- `k`: the voice lines, in order. `pre` and `post` are seconds of silence before and after.
+- `W('n1', 'kotse')`: the moment the word is said. `W('n1', 'ng', 1)` is the second "ng".
+- `T('n1', 0.5)`: halfway through the line. `T('n1', 1)` is its end.
+- `b({...})`: marks the view as b-roll and adds a whoosh.
+- `word('BOOM!', 'RED')`: a full-screen comic word. Colours: `RED`, `PURPLE`, `GOLD`, `GREY`.
+
+## The camera
+
+```js
+cam: [[x, y, z], [x, y, z], [x, y, z], [x, y, z], 32]
+//     from       to         look from  look to    lens
+```
+
+The camera glides from the first point to the second while looking from the third to the fourth. x is right, y is up, z is towards you. An adult is about 2.1 tall and the face is near y 1.7. A smaller lens number zooms in.
+
+| Shot | Good start |
+|---|---|
+| One person | `[[-.3, 1.55, 4.8], [-.1, 1.55, 3.8], [0, 1.4, 0], [0, 1.42, 0], 31]` |
+| Two people | `[[-1, 1.6, 6.4], [-.5, 1.6, 5.6], [0, 1.25, 0], [0, 1.25, 0], 32]` |
+| Walking on the road | `[[-1.2, 1.7, 8.6], [-.4, 1.6, 7], [0, 1.2, .8], [0, 1.25, .8], 32]` |
+
+## The people
+
+```js
+ch: t => [['juan', [[0, 'Walk'], [.9, 'Startled']], x, y, z, turn]]
+```
+
+`t` is seconds since the view started. The list says which move starts when. Add a third number for speed: `[0, 'Walk', .5]`. A negative start begins in the middle of a move. `turn` is in radians: `.5` faces a little to the right, `-.5` to the left.
+
+- Whoever has the line moves their mouth. To make someone else say it, add `talk: 'juan'`.
+- Two of the same person: `'juan#2'`. A ghost with a halo: `'juan#soul'`.
+
+## Extras for a view
+
+| Option | What it does |
+|---|---|
+| `sfx: [[0, 'ting', .8]]` | Sound: seconds after the cut, name, loudness |
+| `shake: .05` | Camera shake, or `t => t > .8 ? .1 : 0` |
+| `angry: 'nanay'` | The face slowly turns red |
+| `bed: 'crowd'` | Background sound, when it is not the set's own |
+| `mute: 0` | Turns off footsteps and other move sounds |
+| `party: 1` | Confetti in the stadium |
+| `pick: 0` | Which card grows on the `board` set (`0` or `1`) |
+| `podium: false` | Hides the podium in `heaven` |
+| `crack: .6` | The heart in `pop` breaks after this many seconds |
+| `jeep: t => ({ x: t * 3 })` | A jeepney. Also `z`, `ry`, `rz`, `hit` |
+| `follow: t => t * 3` | The camera travels along, for example with the jeepney |
+| `chair: t => ({ p: [0, 0, 0] })` | A monoblock chair. `ask: 1` adds question marks |
+| `fridge: t => ({ p: [0, 5 - t * 4, 0], rz: t })` | A refrigerator. `door` opens it |
+| `gas: { p: [0, .8, -.3], len: 1 }` | A green cloud |
+| `dust: [.5, [0, 0, 0]]` | A puff of dust: when and where |
+
+## If something is wrong
+
+The tools name the mistake: a word that is not in the line, a move or sound that does not exist, or a view shorter than 0.25 seconds.

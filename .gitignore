@@ -1,0 +1,10 @@
+# Private or generated. Never commit these.
+config.local.json
+.env
+/stories/
+/out/
+/.cache/
+/examples/*/voice/
+/examples/*/voice.json
+node_modules/
+__pycache__/
