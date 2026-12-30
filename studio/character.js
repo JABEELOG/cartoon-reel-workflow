@@ -171,7 +171,7 @@ function limb(prof, org, l1, skel, ia, ib, ell = 1) {
   return g;
 }
 // Optional name printed small above every shirt's hem. Empty = plain shirts. Call setShirtName() before buildCharacter().
-let TAG = ''; export const setShirtName = n => { TAG = String(n || ''); };
+let TAG = ''; export const setShirtName = n => { TAG = String(n || ''); }, shirtName = () => TAG;
 try { const f = new FontFace('Anton', `url(${new URL('./anton.woff2', import.meta.url)})`); await f.load(); document.fonts.add(f); } catch { /* a plain font stands in */ }
 function clothTexture(kind, base, torn) {                       // shirt cloth. u = .5 is the centre of the chest
   const c = document.createElement('canvas'); c.width = 2048; c.height = 1024; const x = c.getContext('2d'); let s = 7; const R = (a = 0, b = 1) => a + (b - a) * ((s = s * 16807 % 2147483647) / 2147483647);

@@ -62,6 +62,9 @@ Add `#2` to an id for a second copy of the same person, such as `opisyal#2`.
 | `interbyu` | Hospital interview room. `bukas: t => 1` opens the double door at the back (0 to 1). `labels.loob` and `labels.interbyu` change the two signs |
 | `loob` | The padded room behind that door |
 | `mukha` | A big empty face. `mukha: { tenga: .3, ilong: -1 }` says when each piece jumps on (`tenga`, `ilong`, `bibig`, `mata`, `kilay`). `-1` is already there, and a piece you leave out stays a question mark |
+| `miting` | A table top at night, seen by a mosquito, with a big burning mosquito coil and a matchbox. `sindi: t => 0` puts the coil out |
+| `pabahuan` | An outdoor contest ground with a banner. `labels.pabahuan: ['LINE 1', 'LINE 2']` changes the words |
+| `lupa` | The ground seen by a fly, with a brief as big as a house |
 | `heaven`, `hell` | Gates of heaven, door of hell |
 | `pop` | Beating heart on a comic burst |
 | `shout` | One big word. Use `word()` |
@@ -90,6 +93,10 @@ More for the `fruit` list:
 - **Elephant:** `elepante`. `upo` from 0 to 1 makes it sit, `iling: 1` shakes its head, `gulat: 1` shocks it, `luha: 1` makes it cry, `antok: 1` closes its eyes.
 - **Table and drinks:** `mesa` (`ilan: 5` shows five bottles), `bote`, `baso`, `balde` (a bucket of green slime).
 - **More things:** `sako` (a sack of loot), `salbabida` (a lifebuoy).
+- **Mosquitoes:** `lamok` (one with a face: `usap: 1` talks, `taas: 1` hand up, `takot: 1` scared, `tapang: 1` headband and cape, `upo: 1` sits, `sunog` from 0 to 1 burns it, `patay: 1`, `kaluluwa: 1` halo, `kulay` is the shirt), `kuyog` (a swarm: `dami` is how many, up to 70, `lawak` is how wide).
+- **Flies:** `bangaw` (one with a face: `ilong: 1` holds its nose, `usap: 1` talks, `kulay` is the shirt), `langawan` (a swarm: `dami`, `lawak`, and `upo: 1` lets some of them sit).
+- **Contest things:** `brief-hapon`, `brief-kano`, `brief-pinoy`, `sampayan` (the three on a clothesline), `lente` (magnifying glass, `mata: 1` shows a huge eye in it).
+- **Night things:** `katol` (mosquito coil, `sindi: 1` burns), `gamot` (medicine bottle).
 - **More effects:** `suka` (green slime from a mouth), `tilamsik` (a splash, `t` is the seconds since it started).
 - **Effects:** `kislap` (sparkles), `puso` (hearts), `amoy` (smell lines, `kulay` is the colour), `langaw` (flies).
 
