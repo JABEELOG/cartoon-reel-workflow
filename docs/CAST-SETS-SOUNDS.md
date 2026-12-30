@@ -95,6 +95,7 @@ More for the `fruit` list:
 - **Vehicles:** `lambo`, `bemwe`, `pula`, `itim`, `luma` (old and smoking), `bisikleta`, `motor`. They point along x. `go: 1` turns the wheels. Drivers use `Sit` with a turn of `Math.PI / 2`; the list `CAR` in `studio/props3.js` says where to put them. Riders use `Sakay` at `-.18, .22, 0`.
 - **Animals:** `bibe` (duck). `sq` from 0 to 1 flattens it, `lakad: 1` makes it waddle, `o` gives each duck its own timing.
 - **Things:** `telepono`, `kawali`, `sinturon` (champion belt), `itlog` (two eggs), `tali` (rope around two people), `palda` (a very wide skirt), `bumbilya`, `utak`, `pera`.
+- **Home:** `gripo` (faucet; `agos` 0 to 1, `haba` = how far the water falls), `timba` (pail) and `tabo` (dipper; `laman: 0` = empty), `bentilador` (fan), `telebisyon`, `kuryente` (a bolt), `tsinelas` (slipper).
 - **More vehicles:** `tricycle` (`yugyog: 1` shakes it) and `bus`, also along x.
 - **Robot:** `robot`. `lakad: 1` walks, `huli: 1` grabs, `galit: 1` gives red eyes, `patay: 1` switches it off.
 - **Elephant:** `elepante`. `upo` from 0 to 1 makes it sit, `iling: 1` shakes its head, `gulat: 1` shocks it, `luha: 1` makes it cry, `antok: 1` closes its eyes.
@@ -124,6 +125,9 @@ These sets take `oras: 'araw' | 'hapon' | 'gabi' | 'bagyo' | 'umaga'` (day, suns
 | `laot` | Open sea. `isla: [x, z, size]` adds an island, `alon` makes bigger waves |
 | `parangal` | A stage for a medal, with `party: 1` |
 | `aksyon` | A studio for close-ups. `kulay`: `apoy`, `asul`, `pula`, `ginto`, `berde` |
+| `kusina` | A kitchen. People stand behind the table at `x` -1, 0, 1 and `z` -.45. The table top is at `y` .84. `mesa: 0` hides the table |
+| `banyo` | A bathroom. Stand at 0, 0, -.30 under the shower. `tubig: q => 0..1` is how strong the water is. `tuyo: 1` makes it dry, with one drop |
+| `laban` | Blue against yellow, with a white crack between them. `panig: -1` or `1` darkens the other side |
 | `mapa` | A 3D map made from real terrain (see below) |
 | `burol` | A funny wake |
 
