@@ -30,11 +30,18 @@ for name in ['mix']+(['mix-clean'] if BAD else []):
     m=base.copy()
     for t,k,g in d['ev']:
         x=ld(k);x=bleeped(k,x) if name=='mix-clean' and k.startswith('voice/') else x;i=int(t*sr);x=x[max(0,-i):];i=max(0,i);j=min(len(m),i+len(x));x=x[:j-i];m[i:j]+=x*g*(.62 if k.startswith('voice/') else .42*duck[i:j])
-    BED={'japan':('ambience',.7),'spain':('city',.5),'amerika':('city',.8),'pilipinas':('city',.7),'dagat':('ambience',.6),'kubyerta':('ambience',.6),'heaven':('heaven',.55),'condo':('city',.8),'dark':('city',.12),'room':('city',.35),'pop':('city',.1),'road':('city',.5),'stadium':('crowd',.6),'crowd':('crowd',1.3),'magic':('magicbed',.8),'board':('magicbed',.8),'hell':('hellbed',1),'shout':('magicbed',.3),'forest':('ambience',.7),'isla':('ambience',.7),'court':('ambience',.5),'gameshow':('crowd',.22),'manonood':('crowd',.35),'mundo':('magicbed',.7),'isip':('magicbed',.6),'langitkalsada':('ambience',.7),'simbahan':('ambience',.35),'kampo':('ambience',.8),'ospital':('ambience',.5),'engine':('engine',.8)};runs=[]
+    BED={'japan':('ambience',.7),'spain':('city',.5),'amerika':('city',.8),'pilipinas':('city',.7),'dagat':('ambience',.6),'kubyerta':('ambience',.6),'heaven':('heaven',.55),'condo':('city',.8),'dark':('city',.12),'room':('city',.35),'pop':('city',.1),'road':('city',.5),'stadium':('crowd',.6),'crowd':('crowd',1.3),'magic':('magicbed',.8),'board':('magicbed',.8),'hell':('hellbed',1),'shout':('magicbed',.3),'forest':('ambience',.7),'isla':('ambience',.7),'court':('ambience',.5),'gameshow':('crowd',.22),'manonood':('crowd',.35),'mundo':('magicbed',.7),'isip':('magicbed',.6),'langitkalsada':('ambience',.7),'simbahan':('ambience',.35),'kampo':('ambience',.8),'ospital':('ambience',.5),'engine':('engine',.8),'pantalan':('alonbed',.8),'laot':('alonbed',1.1),'baryo':('ambience',.8),'ilog':('ambience',.8),'daan':('ambience',.8),'mapa':('alonbed',.45),**{k:(k,1) for k in('ulanbed','alonbed','motorbed','gabibed')}};runs=[]
     for a,b,s in d['amb']:
         if runs and runs[-1][2]==s: runs[-1][1]=b
         else: runs.append([a,b,s])
     for a,b,s in runs:
         if s not in BED: continue
         k,g=BED[s];i=int(a*sr);j=min(n,int(b*sr)+int(.25*sr));y=np.resize(ld(k),j-i)*g;e=min(int(.25*sr),len(y)//2);y[:e]*=np.linspace(0,1,e);y[-e:]*=np.linspace(1,0,e);m[i:j]+=y*(.45+.55*duck[i:j])
+    tug=[]      # music: views say musika: 'digmabed' or ['digmabed', .8], and it goes on until another view changes it
+    for a,b,k,*g in d.get('mus',[]):
+        g=g[0] if g else 1
+        if tug and tug[-1][2:]==[k,g] and abs(tug[-1][1]-a)<.02: tug[-1][1]=b
+        else: tug.append([a,b,k,g])
+    for a,b,k,g in tug:
+        i=int(a*sr);j=min(n,int(b*sr)+int(.6*sr));y=np.resize(ld(k),j-i)*g;e=min(int(.6*sr),len(y)//2);y[:e]*=np.linspace(0,1,e);y[-e:]*=np.linspace(1,0,e);m[i:j]+=y*(.35+.65*duck[i:j])
     m=m[:n];f=int(.35*sr);m[-f:]*=np.linspace(1,0,f);m=np.tanh(m*1.05);w=wave.open(str(C/f'{name}.wav'),'wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(sr);w.writeframes((m*32000).astype('<i2').tobytes());print('Mixed',len(d['ev']),'sounds')

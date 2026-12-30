@@ -77,6 +77,35 @@ ch: t => [['juan', [[0, 'Walk'], [.9, 'Startled']], x, y, z, turn]]
 | `hit: .4` | On the `ward` set: when someone runs into the board |
 | `dust: [.5, [0, 0, 0]]` | A puff of dust: when and where |
 
+## Action: guns, booms, weather and music
+
+The sound, the flash, the recoil and the camera shake come by themselves.
+
+| Option | What it does |
+|---|---|
+| `putok: { rubi: [.1, .5] }` | Single shots at these seconds. `{ a: 0, b: 1.5 }` fires a burst. The gun is the one in `hold` |
+| `sabog: [[.5, [x, y, z], 1.3]]` | An explosion: when, where, how big. A `1` at the end makes it a water blast |
+| `bala: [{ mula: [..], papunta: [..], a: 0, b: 1, n: 14, kalat: [1, 1], tama: 'kahoy' }]` | Bullet streaks from one place to another. They hit wood (`kahoy`), water (`tubig`), stone (`bato`) or nothing (`''`) |
+| `musika: ['digmabed', 1]` | Music that goes on through the next views, until another one starts. `null` stops it |
+| `ulan: 1`, `kidlat: [.5]` | Rain, and lightning at these seconds. Add the sound `kulog` yourself |
+| `guhit: 1` | Speed lines |
+| `sakit: t => ...` | Red edges, when someone is hurt |
+| `teleskopyo: 1` | The view through a scope |
+| `plaka: { a: .2, tx: ['NAME', 'who it is'], y: 1290 }` | A name bar |
+| `tono: 'digma'` | A warmer, stronger picture |
+| `uga: 3` | More recoil shake |
+
+Guns sit in the hands with ready-made places. Import them at the top of the story:
+
+```js
+import { GUN, GUNLAKAD, GUNTAGO, GUNLIKOD } from '/studio/props9.js';   // aiming, walking, ducking, on the back
+hold: { rubi: ['m16', ...GUN] }
+```
+
+`hold` can also be a function of time, `t => t < .5 ? [...] : [...]`, for example when a rifle drops. `cam` can be a function too: `t => [[eye], [look], fov]`.
+
+Give booms room: leave `post: .8` or more after a line, so the action plays without the voice.
+
 ## A version with bleeps
 
 Put `"bleep": ["word"]` in `lines.json`. Words that start with it are covered by a beep in a second file, `NAME-clean.mp4`. The first file keeps the voice as it is.

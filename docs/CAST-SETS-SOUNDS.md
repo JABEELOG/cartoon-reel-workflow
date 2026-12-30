@@ -30,6 +30,11 @@ Run `npm run viewer` to see every character and move.
 | `announcer` | The American with a headset |
 | `haponsombrero`, `haponslime` | The Japanese with a big hat, and with green slime on his head |
 | `juansugat`, `pransessugat` | Juan and the French with plasters and a bump. Juan's shirt is torn |
+| `juanfit` | Juan in gym clothes |
+| `rubi` | Scout Ranger with a black beret and name tapes |
+| `ranger` | Soldier in the same camouflage, with a helmet |
+| `rebelde`, `rebelde2`, `rebelde3`, `kumander` | Rebels in dark clothes, and their leader |
+| `mangingisda` | Fisherman with a wide hat |
 
 Add `#2` to an id for a second copy of the same person, such as `opisyal#2`.
 
@@ -43,6 +48,8 @@ Add `#2` to an id for a second copy of the same person, such as `opisyal#2`.
 - **Special:** Suntok (punches), Tawag (phone at the ear), Sakay (riding a bike), Tingkayad (tiptoe)
 - **Pointing at one's own body:** TuroTenga (ear), TuroBibig (mouth), TuroMata (eye), TuroKilay (eyebrow), TuroKili (armpit), TuroTiyan (belly)
 - **Trouble:** Slip, Fall, Hang, Float, Fart, HatPop (only for a character with a hat)
+- **Action:** Barilin (stand and aim), Luhod (kneel and aim), Tago (duck behind cover), Martsa (walk with a rifle), Sugod (charge), Takas (run away in fear), Bulagta (hit; turn the person with `rx` in `ch` to fall on the back), Saludo (salute), Abot (hand over), Tikin (push a boat with a pole)
+- **Sleep:** Tulog
 
 ## Sets
 
@@ -99,6 +106,40 @@ More for the `fruit` list:
 - **Night things:** `katol` (mosquito coil, `sindi: 1` burns), `gamot` (medicine bottle).
 - **More effects:** `suka` (green slime from a mouth), `tilamsik` (a splash, `t` is the seconds since it started).
 - **Effects:** `kislap` (sparkles), `puso` (hearts), `amoy` (smell lines, `kulay` is the colour), `langaw` (flies).
+- **Healthy things:** `gulay` (vegetables), `prutasan` (fruit pile), `yosi` (cigarette), `bawal` (a "not allowed" sign), `barbel`.
+- **Weapons:** `m16`, `m203`, `ak`, `mgun` (on a tripod), `kalibre45`. The grip is at 0, 0, 0 and the barrel points along +z.
+- **Battle things:** `balon` (one huge bullet in flight), `granada`, `basyo`, `basyo5`, `basyo60` (empty shells), `mina` (land mine), `radyo` (field radio), `hukbo` (a crowd of up to 60 rebels: `dami` how many, `lakad: 1` walks, `putok: 1` shoots, `burol` how steep the hill is).
+- **Story things:** `sobre` (pay envelope), `medalya` (medal), `watawat` (Philippine flag), `pulangwatawat` (red flag), `kawayan` (bamboo pole), `kalendaryo` (`ilan` days, `araw` crossed out), `relos` (clock, `oras: 2.5` is 2:30), `bangka` (boat along x: `makina: 1` engine, `ilaw: 1` torch, `alog` rocking).
+
+## Sets for an action story
+
+These sets take `oras: 'araw' | 'hapon' | 'gabi' | 'bagyo' | 'umaga'` (day, sunset, night, storm, morning).
+
+| Name | Place and options |
+|---|---|
+| `pantalan` | A pier with cover, huts, a police post and a hill. The person behind the cover stands at `0, 0, 2.35` and turns by `Math.PI`. `giba` makes a hut fall, `kalampag` shakes the post, `takip: false` removes the cover |
+| `baryo` | A village home. `bagyo` is the wind, `bubong` tears a roof off |
+| `ilog` | A bamboo bridge over a river. `baha` floods it, `bali` breaks the bridge |
+| `daan` | A mountain road. `guho` is the seconds since the slope gave way |
+| `laot` | Open sea. `isla: [x, z, size]` adds an island, `alon` makes bigger waves |
+| `parangal` | A stage for a medal, with `party: 1` |
+| `aksyon` | A studio for close-ups. `kulay`: `apoy`, `asul`, `pula`, `ginto`, `berde` |
+| `mapa` | A 3D map made from real terrain (see below) |
+| `burol` | A funny wake |
+
+### The 3D map
+
+The map shows the north-east corner of Mindanao. `LL(longitude, latitude)` gives the place on the map, and `TAAS` gives the height there. Both come into your story function.
+
+```js
+{ set: 'mapa', cam: [...], mapa: {
+  ruta: [{ p: [[125.93, 9.33], [125.60, 9.70]], k: t => t / 1.2, kulay: '#2f7ff0' }],   // an arrow that draws itself
+  pin: [{ p: [125.85, 9.53], tx: 'PANTALAN', a: .5 }],                                  // a pin that drops after .5 s
+  tx: [{ p: [125.7, 9.6], tx: 'SURIGAO', s: 1.2 }],                                     // a label
+  norte: t => 1, bagyo: t => t / 2 } }                                                  // a province glows, a storm comes in
+```
+
+Labels move by themselves so they never leave the picture. The heights come from [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), and the borders from [philippines-json-maps](https://github.com/faeldon/philippines-json-maps) (MIT).
 
 ## Sounds
 
@@ -107,8 +148,12 @@ More for the `fruit` list:
 - **Shine:** ting, shing, chime, heaven, fanfare, sting
 - **People:** crowd, cheer, scuff, step1, step2
 - **Other:** whoosh, tick, heart, horn, engine
-- **Background beds:** ambience, city, magicbed, hellbed
+- **Guns:** putok1, putok2, putok3, ratrat (burst), ratrat2 (short burst), malayo (far away), ricochet, tama (hits wood), basyo (shells), kasa (bolt), lunsad (launcher), parating (incoming)
+- **Booms:** sabog, sabog2, sabogmalayo, wasak (wood breaks), guho (landslide), kulog (thunder), saboy (water)
+- **Tension:** bagsak (deep hit), pataas (riser), kabog (heartbeat), radyo
+- **Background beds:** ambience, city, magicbed, hellbed, ulanbed (rain), alonbed (waves), motorbed (boat), gabibed (night)
+- **Music for `musika`:** digmabed (battle), kababed (suspense), bayanibed (hero)
 
 Your own sounds, added with `tools/add_sounds.py`, work by name too. They play so that their hit lands on the time you give. The names and lengths are in `my-sounds/sounds.json`.
 
-All built-in sounds are made with maths, so nothing is borrowed from a sound library. `tools/make_sounds.py` has recipes you can copy.
+All built-in sounds are made with maths, so nothing is borrowed from a sound library. `tools/make_sounds.py` and `tools/make_war_sounds.py` have recipes you can copy.
