@@ -9,6 +9,6 @@ Always:
 - Delete the render cache when the video is approved.
 
 Never:
-- Commit `config.local.json`, `stories/`, `out/`, voices, or keys.
+- Commit `config.local.json`, `stories/`, `out/`, `my-sounds/`, voices, or keys.
 - Write the shirt name, page name, voice id or any personal detail in a tracked file, commit message or issue.
 - Push before `python3 tools/private_check.py` passes.

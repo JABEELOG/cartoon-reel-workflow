@@ -49,4 +49,6 @@ Props: `jeep` (`labels.jeep` changes its two signs), `chair`, `fridge`, `gas`, `
 - **Other:** whoosh, tick, heart, horn, engine
 - **Background beds:** ambience, city, magicbed, hellbed
 
-All of them are made with maths, so nothing is borrowed from a sound library. `tools/make_sounds.py` has recipes you can copy.
+Your own sounds, added with `tools/add_sounds.py`, work by name too. They play so that their hit lands on the time you give. The names and lengths are in `my-sounds/sounds.json`.
+
+All built-in sounds are made with maths, so nothing is borrowed from a sound library. `tools/make_sounds.py` has recipes you can copy.

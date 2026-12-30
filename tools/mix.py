@@ -1,10 +1,17 @@
 """Voice, sound effects and background beds into one track. Called by render.js."""
 import json,pathlib,sys,wave,numpy as np
 from common import ROOT,pcm
-D=pathlib.Path(sys.argv[1]);C=ROOT/'.cache'/D.name;d=json.loads((C/'events.json').read_text('utf8'));sr=44100;n=int(d['total']*sr);m=np.zeros(n+sr*8);have={}
+D=pathlib.Path(sys.argv[1]);C=ROOT/'.cache'/D.name;d=json.loads((C/'events.json').read_text('utf8'));sr=44100;n=int(d['total']*sr);m=np.zeros(n+sr*8);have={};MY=ROOT/'my-sounds'
+read=lambda n:json.loads((MY/n).read_text('utf8')) if (MY/n).exists() else {}
+HIT,SWAP=read('sounds.json'),read('swap.json');turn={};ev=[]
+for t,k,g,*own in d['ev']:      # your own sounds take over the storyboard ones, one after the other; footsteps and other move sounds stay
+    if own and SWAP.get(k): i=turn[k]=turn.get(k,-1)+1;k=SWAP[k][i%len(SWAP[k])]
+    if k in HIT: t-=HIT[k]['hit']      # the hit lands on the moment, not the start of the file
+    ev.append([t,k,g])
+d['ev']=ev
 def ld(k):
     if k not in have:
-        f=D/(k+'.mp3') if k.startswith('voice/') else ROOT/'studio'/'audio'/(k+'.mp3')
+        f=D/(k+'.mp3') if k.startswith('voice/') else MY/(k+'.mp3') if (MY/(k+'.mp3')).exists() else ROOT/'studio'/'audio'/(k+'.mp3')
         if not f.exists(): sys.exit(f'No sound called "{k}"')
         have[k]=pcm(f)
     return have[k]
@@ -12,7 +19,7 @@ duck=np.ones(len(m))      # everything else gets quieter under the voice
 for t,k,g in d['ev']:
     if k.startswith('voice/'): i=max(0,int(t*sr));duck[i:i+len(ld(k))]=.5
 for t,k,g in d['ev']:
-    x=ld(k);i=max(0,int(t*sr));j=min(len(m),i+len(x));x=x[:j-i];m[i:j]+=x*g*(.62 if k.startswith('voice/') else .42*duck[i:j])
+    x=ld(k);i=int(t*sr);x=x[max(0,-i):];i=max(0,i);j=min(len(m),i+len(x));x=x[:j-i];m[i:j]+=x*g*(.62 if k.startswith('voice/') else .42*duck[i:j])
 BED={'heaven':('heaven',.55),'condo':('city',.8),'dark':('city',.12),'room':('city',.35),'pop':('city',.1),'road':('city',.5),'stadium':('crowd',.6),'crowd':('crowd',1.3),'magic':('magicbed',.8),'board':('magicbed',.8),'hell':('hellbed',1),'shout':('magicbed',.3),'forest':('ambience',.7),'engine':('engine',.8)};runs=[]
 for a,b,s in d['amb']:
     if runs and runs[-1][2]==s: runs[-1][1]=b

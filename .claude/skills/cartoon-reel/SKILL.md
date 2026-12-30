@@ -42,6 +42,13 @@ Read `docs/STORYBOARD.md` and `docs/CAST-SETS-SOUNDS.md`, then write `story.js`.
 
 New character: add it to `CAST` in `studio/character.js`. New move: add it to `MOVES` with its sounds. New set: add a function to `studio/props2.js` and one entry to `MAKE` in `studio/engine.js`. New sound: `tools/make_sounds.py`. Make them original: do not copy a known cartoon character, brand or logo.
 
+**The user's own sounds.** If they send sound files, run `python3 tools/add_sounds.py FOLDER`, then read `my-sounds/swap.json` and fix wrong guesses.
+
+- Pick by meaning: impact on a big word, chime on a right answer, counter or suspense while someone thinks, cheer on a win, a voice meme only as a reaction.
+- One strong sound per moment. Leave long or voice clips out from under the voice over.
+- Use clips from songs, movies, games or brands only if the user says so, and tell them the reel may be muted.
+- A new cloud session has no `my-sounds/`. Ask for the files again or fetch them from where the user keeps them.
+
 ## 4. Look, then render
 
 `node tools/render.js NAME sheet`, then open every sheet and check:

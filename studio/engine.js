@@ -13,7 +13,7 @@ const mix = (a, b, k) => a.map((v, i) => lerp(v, b[i], k)), bare = id => id.spli
 export const b = o => ({ broll: 1, ch: () => [], ...o, sfx: [[0, 'whoosh', .35], ...(o.sfx || [])] });
 /** One big comic word. Palettes: RED, PURPLE, GOLD, GREY. */
 export const PAL = { RED: ['#ffb35a', '#ff7a3a', '#fff3dc', '#d8232f'], PURPLE: ['#5a259a', '#43187c', '#ffe27a', '#c2264a'], GOLD: ['#ffe27a', '#f6b92e', '#fffaf0', '#1f8f4a'], GREY: ['#8a7fb0', '#6f6498', '#fffaf0', '#3b2a66'] };
-export const word = (text, pal = 'RED', o = {}) => b({ set: 'shout', word: text, pal: PAL[pal] || pal, cam: [[0, 0, 7.6], [0, 0, 7.0], [0, 0, 0], [0, 0, 0], 38], ...o });
+export const word = (text, pal = 'RED', o = {}) => b({ set: 'shout', word: text, pal: PAL[pal] || pal, cam: [[0, 0, 7.6], [0, 0, 7.0], [0, 0, 0], [0, 0, 0], 38], ...o, sfx: [[0, 'thud', .8], ...(o.sfx || [])] });
 
 export async function load(storyUrl, voiceUrl, config = {}) {
   const L = await (await fetch(voiceUrl)).json(), story = (await import(storyUrl)).default({ L, b, word, cl, io, lerp, PAL });
@@ -27,7 +27,7 @@ export async function load(storyUrl, voiceUrl, config = {}) {
 
   function events() {                                  // every sound with its time, for tools/mix.py
     const ev = [], amb = []; for (const s of PLAN) { for (const k in s.at) ev.push([s.t0 + s.at[k], 'voice/' + k, 1.5]);
-      for (const w of s.v) { const len = w.b - w.a, g = w.mute ?? .8; amb.push([s.t0 + w.a, s.t0 + w.b, w.bed || w.set]); for (const [t, n, q = 1] of w.sfx || []) ev.push([s.t0 + w.a + t, n, q]);
+      for (const w of s.v) { const len = w.b - w.a, g = w.mute ?? .8; amb.push([s.t0 + w.a, s.t0 + w.b, w.bed || w.set]); for (const [t, n, q = 1] of w.sfx || []) ev.push([s.t0 + w.a + t, n, q, 'story']);
         for (const [id, seq] of w.ch(0, w.a)) seq.forEach(([a, n, rt], i) => { const r = (rt || 1) * (CAST[bare(id)].pep || 1), M = MOVES[n]; if (!M) throw Error('no move called ' + n); const end = Math.min(len, seq[i + 1]?.[0] ?? len); for (let k = 0; k < (M.loop ? 60 : 1); k++) for (const [t, x, q] of M.sfx) { const u = a + (k * M.len + t) / r; if (u >= 0 && u < end - .02) ev.push([s.t0 + w.a + u, x, q * g]); } }); } }
     return { total: TOTAL, hookEnd, ev, amb }; }
 

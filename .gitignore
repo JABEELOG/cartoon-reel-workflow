@@ -3,6 +3,7 @@ config.local.json
 .env
 /stories/
 /out/
+/my-sounds/
 /.cache/
 /examples/*/voice/
 /examples/*/voice.json

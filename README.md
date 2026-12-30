@@ -115,10 +115,23 @@ npm run viewer
 
 Open http://localhost:8080 to turn each character around and play every move. The full list is in [docs/CAST-SETS-SOUNDS.md](docs/CAST-SETS-SOUNDS.md).
 
+## Use your own sound effects
+
+```bash
+python3 tools/add_sounds.py path/to/sounds.zip
+```
+
+It trims each sound, evens the loudness, removes hidden tags and finds the moment it hits. Then:
+
+- Any story can use a sound by its new name: `sfx: [[0, 'kids_cheering', 1]]`.
+- `my-sounds/swap.json` lists which built-in sounds yours replace in every video. Edit it any time.
+
+Your sounds stay in `my-sounds/`, which Git ignores. A clip from a song, movie, game or brand can get a reel muted, so use those with care.
+
 ## Keep your page private
 
 - Keep this repo **private** on GitHub. The characters look the same as in your videos, so people who know your page could recognise them.
-- Your stories, voices, finished videos and `config.local.json` are ignored by Git.
+- Your stories, voices, own sounds, finished videos and `config.local.json` are ignored by Git.
 - Before every push, run `python3 tools/private_check.py`. It stops you if your page name, email, links or keys are in any file.
 
 ## What is inside
