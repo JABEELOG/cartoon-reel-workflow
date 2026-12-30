@@ -3,6 +3,7 @@
   python3 tools/import_voice.py my-story --text      prints the text to paste into the website
   python3 tools/import_voice.py my-story voice.mp3   finds every word in the MP3, then makes voice/*.mp3 and voice.json
 The MP3 must have the whole story from the first line to the last. Several MP3s in the right order work too."""
+from difflib import SequenceMatcher
 import json,re,subprocess,sys,tarfile,unicodedata,urllib.request,numpy as np
 from common import cache,story,pcm,ROOT
 if len(sys.argv)<3: sys.exit(__doc__)
@@ -57,6 +58,14 @@ for b in best:
     if b!=pv and b>3: heard+=back[b]
     pv=b
 print('Heard:',heard)
+plain=lambda s:re.sub(r'[\W_\d]','',s.lower());A,B_=plain(''.join(w[2] for w in words)),plain(heard);M_=[m for m in SequenceMatcher(None,A,B_,False).get_matching_blocks() if m.size>2];same=sum(m.size for m in M_)
+print(f'{same/len(A):.0%} of the script was heard, {same/max(1,len(B_)):.0%} of the MP3 is script')
+if same<.6*len(A) or same<.6*len(B_): sys.exit(f'This MP3 does not match the script of "{D.name}". Nothing was changed.')
+pos=0
+for m in M_:      # a longer piece of the script that was not heard
+    if m.a-pos>12: print(f'  check: "{A[pos:m.a]}" was not heard clearly')
+    pos=m.a+m.size
+if len(A)-pos>12: print(f'  check: "{A[pos:]}" was not heard clearly')
 bad=[r for r in R if r[5]<.25 and not re.search(r'\d',r[2])]
 if len(bad)>.2*len(R): sys.exit(f'{len(bad)} of {len(R)} words were not found. Is this the MP3 for "{D.name}", from the first line to the last?')
 for r in bad: print(f'  check: "{r[2]}" near {r[3]:.1f} s is not clear')
