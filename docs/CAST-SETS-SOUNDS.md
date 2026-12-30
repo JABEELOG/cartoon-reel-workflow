@@ -14,6 +14,7 @@ Run `npm run viewer` to see every character and move.
 | `magician` | Magician with a hat |
 | `hari`, `kawal` | King with a crown, guard with a spear |
 | `doktor` | Doctor with a white coat and glasses |
+| `nars` | Nurse with a cap |
 | `hurado` | Contest judge with a bow tie |
 | `juanshorts` | Juan in shorts, for bed scenes |
 | `koreyano` | Korean in a pink hoodie |
@@ -40,6 +41,7 @@ Add `#2` to an id for a second copy of the same person, such as `opisyal#2`.
 - **Going somewhere:** Walk, Run, Crouch, Carry, Lift, Throw, Jacks
 - **Feelings:** Cheer, Laugh, Taunt, Rage, Shout, Stomp, Droop, Startled, Panic, Clutch, Strain (holding it in), Cry
 - **Special:** Suntok (punches), Tawag (phone at the ear), Sakay (riding a bike), Tingkayad (tiptoe)
+- **Pointing at one's own body:** TuroTenga (ear), TuroBibig (mouth), TuroMata (eye), TuroKilay (eyebrow), TuroKili (armpit), TuroTiyan (belly)
 - **Trouble:** Slip, Fall, Hang, Float, Fart, HatPop (only for a character with a hat)
 
 ## Sets
@@ -57,6 +59,9 @@ Add `#2` to an id for a second copy of the same person, such as `opisyal#2`.
 | `court` | A king's throne in the jungle. The king stands at `0, .62, -2.0` |
 | `ospital` | Outside a hospital. `labels.ospital` changes the sign |
 | `ward` | Hospital room with a chalkboard and a door drawn on it. See `door` and `hit` in STORYBOARD.md |
+| `interbyu` | Hospital interview room. `bukas: t => 1` opens the double door at the back (0 to 1). `labels.loob` and `labels.interbyu` change the two signs |
+| `loob` | The padded room behind that door |
+| `mukha` | A big empty face. `mukha: { tenga: .3, ilong: -1 }` says when each piece jumps on (`tenga`, `ilong`, `bibig`, `mata`, `kilay`). `-1` is already there, and a piece you leave out stays a question mark |
 | `heaven`, `hell` | Gates of heaven, door of hell |
 | `pop` | Beating heart on a comic burst |
 | `shout` | One big word. Use `word()` |
