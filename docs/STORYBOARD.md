@@ -8,6 +8,7 @@ export default ({ b, word, lerp, io, cl }) => ({
   gold: /juan|nanay/i,                     // caption words that turn gold
   labels: { sign: 'HULAAN MO!' },          // words painted on sets
   hook: [ /* shots before the story */ ],
+  mask: s => s.replace(/badword/ig, 'b*dword'),   // optional: stars in the captions only
   shots: [
     { k: ['n1'], pre: .1, post: .3, v: (T, W) => [
       [0,                { set: 'road', cam: [...], ch: t => [...] }],
@@ -67,7 +68,16 @@ ch: t => [['juan', [[0, 'Walk'], [.9, 'Startled']], x, y, z, turn]]
 | `chair: t => ({ p: [0, 0, 0] })` | A monoblock chair. `ask: 1` adds question marks |
 | `fridge: t => ({ p: [0, 5 - t * 4, 0], rz: t })` | A refrigerator. `door` opens it |
 | `gas: { p: [0, .8, -.3], len: 1 }` | A green cloud |
+| `fruit: t => [['ubas', { p: [0, 0, 2] }]]` | Props from the list in CAST-SETS-SOUNDS.md. `s` is size, `r` is turn. For fruit, `n: 7` makes a tray with 7 left, and `h` puts it on a stool that high |
+| `badge: t => '3'` | A big number or word at the top. It jumps when it changes |
+| `cry: 'juan'` | Fountains of tears |
+| `door: t => [1, 1.5]` | On the `ward` set: how much of the door is drawn (0 to 1), and its size |
+| `hit: .4` | On the `ward` set: when someone runs into the board |
 | `dust: [.5, [0, 0, 0]]` | A puff of dust: when and where |
+
+## A version with bleeps
+
+Put `"bleep": ["word"]` in `lines.json`. Words that start with it are covered by a beep in a second file, `NAME-clean.mp4`. The first file keeps the voice as it is.
 
 ## If something is wrong
 

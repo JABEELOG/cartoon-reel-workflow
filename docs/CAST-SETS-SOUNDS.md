@@ -12,6 +12,8 @@ Run `npm run viewer` to see every character and move.
 | `amerikano`, `hapon`, `pranses` | American, Japanese, French |
 | `pedro` | San Pedro at the gates of heaven |
 | `magician` | Magician with a hat |
+| `hari`, `kawal` | King with a crown, guard with a spear |
+| `doktor` | Doctor with a white coat and glasses |
 
 `narr` in `lines.json` is the narrator, who is never on screen.
 
@@ -19,7 +21,7 @@ Run `npm run viewer` to see every character and move.
 
 - **Calm:** Idle, Explain, Point, Wave, Mano, Think, Scratch, Peer, Sit, Guard
 - **Going somewhere:** Walk, Run, Crouch, Carry, Lift, Throw, Jacks
-- **Feelings:** Cheer, Laugh, Taunt, Rage, Shout, Stomp, Droop, Startled, Panic, Clutch
+- **Feelings:** Cheer, Laugh, Taunt, Rage, Shout, Stomp, Droop, Startled, Panic, Clutch, Strain (holding it in), Cry
 - **Trouble:** Slip, Fall, Hang, Float, Fart, HatPop (only for a character with a hat)
 
 ## Sets
@@ -33,12 +35,16 @@ Run `npm run viewer` to see every character and move.
 | `stadium` | Podium, flags and a crowd |
 | `magic` | Magician's stage. `labels.sign` changes the sign |
 | `board` | Two rule cards. `labels.cards` changes the words |
+| `isla` | Beach with palm trees and a raft |
+| `court` | A king's throne in the jungle. The king stands at `0, .62, -2.0` |
+| `ospital` | Outside a hospital. `labels.ospital` changes the sign |
+| `ward` | Hospital room with a chalkboard and a door drawn on it. See `door` and `hit` in STORYBOARD.md |
 | `heaven`, `hell` | Gates of heaven, door of hell |
 | `pop` | Beating heart on a comic burst |
 | `shout` | One big word. Use `word()` |
 | `dark` | Almost black, for the inside of something |
 
-Props: `jeep` (`labels.jeep` changes its two signs), `chair`, `fridge`, `gas`, `dust`.
+Props: `jeep` (`labels.jeep` changes its two signs), `chair`, `fridge`, `gas`, `dust`, and the `fruit` list: `mansanas`, `ubas`, `pinya` (one fruit or a tray of ten), `susi` (golden key), `bangko` (bench), `hilo` (stars around a dizzy head).
 
 ## Sounds
 
