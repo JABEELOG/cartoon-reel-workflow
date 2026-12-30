@@ -49,7 +49,7 @@ import * as THREE from './three.module.js';
 import {buildCharacter,CAST,FAMILY,JOKE,MOVES,mouthAt,textToTrack,audioToTrack} from './character.js';
 import {buildStage} from './stage.js';
 import {heaven} from './props.js';
-const $=i=>document.getElementById(i),ids=[...FAMILY,...JOKE,'pranses','magician','hari','kawal','doktor'],GROUP={all:FAMILY,joke:JOKE},small=matchMedia('(max-width:820px)'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const $=i=>document.getElementById(i),ids=[...FAMILY,...JOKE,'pranses','magician','hari','kawal','doktor','hurado','koreyano','asawa','mia','ana','anghel','pangit','pogi','madre','madreking','sundalo','opisyal','tatang','rendon','manny','mannybox','magnanakaw','announcer','haponsombrero','haponslime','juansugat','pransessugat'],GROUP={all:FAMILY,joke:JOKE},small=matchMedia('(max-width:820px)'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const LABEL={Idle:'Idle',Guard:'On guard',Walk:'Walk',Run:'Run',Point:'Point',Wave:'Wave',Mano:'Mano',Shout:'Shout',Startled:'Startled',Panic:'Panic',HatPop:'Hat pop',Explain:'Explain',Scratch:'Scratch head',Stomp:'Stomp',Hang:'Hang on',Fall:'Fall',Jacks:'Jumping jacks',Slip:'Slip',Lift:'Lift',Throw:'Throw',Clutch:'Clutch chest',Crouch:'Crouch',Sit:'Sit',Fart:'Umutot',Think:'Think',Cheer:'Cheer',Droop:'Sad',Laugh:'Laugh',Float:'Float',Carry:'Carry',Rage:'Angry',Taunt:'Tease',Peer:'Peer',Strain:'Strain',Cry:'Cry'};
 const group=()=>GROUP[S.who],fits=(n,id)=>n!='HatPop'||CAST[id].hat;
 const S={who:'kuya',move:'Idle',spd:1,play:!calm,face:false,bones:false,sound:true,yaw:0};
@@ -93,7 +93,7 @@ function speak(id,track,text,buf){hush();const T={id,track,t:0,src:null};if(buf)
 /* ---- controls ---- */
 const btn=(k,l,on,data)=>`<button id="${data}-${k}" data-${data}="${k}" aria-pressed="${on}">${l}</button>`;
 function ui(){
-  $('cast').innerHTML=[...FAMILY.map(k=>[k,CAST[k].name]),['all','Whole family'],...JOKE.map(k=>[k,CAST[k].name]),['joke','Whole joke cast'],...['pranses','magician','hari','kawal','doktor'].map(k=>[k,CAST[k].name])].map(([k,l])=>btn(k,l,S.who==k,'who')).join('');
+  $('cast').innerHTML=[...FAMILY.map(k=>[k,CAST[k].name]),['all','Whole family'],...JOKE.map(k=>[k,CAST[k].name]),['joke','Whole joke cast'],...['pranses','magician','hari','kawal','doktor','hurado','koreyano','asawa','mia','ana','anghel','pangit','pogi','madre','madreking','sundalo','opisyal','tatang','rendon','manny','mannybox','magnanakaw','announcer','haponsombrero','haponslime','juansugat','pransessugat'].map(k=>[k,CAST[k].name])].map(([k,l])=>btn(k,l,S.who==k,'who')).join('');
   $('moves').innerHTML=Object.keys(MOVES).filter(m=>active().some(id=>fits(m,id))).map(m=>btn(m,LABEL[m],S.move==m,'move')).join('');
   $('lines').innerHTML=Object.entries(LINES).filter(([k,l])=>active().includes(l.who)&&(!group()||k.endsWith('1'))).map(([k,l])=>`<button id="line-${k}" data-line="${k}">${group()?CAST[l.who].name+': ':''}${l.text}</button>`).join('');
   $('speed').innerHTML=[[1,'Full speed'],[.5,'Half'],[.25,'Quarter']].map(([v,l])=>`<button id="spd-${v*100}" data-spd="${v}" aria-pressed="${S.spd==v}">${l}</button>`).join('');

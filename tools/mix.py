@@ -30,7 +30,7 @@ for name in ['mix']+(['mix-clean'] if BAD else []):
     m=base.copy()
     for t,k,g in d['ev']:
         x=ld(k);x=bleeped(k,x) if name=='mix-clean' and k.startswith('voice/') else x;i=int(t*sr);x=x[max(0,-i):];i=max(0,i);j=min(len(m),i+len(x));x=x[:j-i];m[i:j]+=x*g*(.62 if k.startswith('voice/') else .42*duck[i:j])
-    BED={'heaven':('heaven',.55),'condo':('city',.8),'dark':('city',.12),'room':('city',.35),'pop':('city',.1),'road':('city',.5),'stadium':('crowd',.6),'crowd':('crowd',1.3),'magic':('magicbed',.8),'board':('magicbed',.8),'hell':('hellbed',1),'shout':('magicbed',.3),'forest':('ambience',.7),'isla':('ambience',.7),'court':('ambience',.5),'ospital':('ambience',.5),'engine':('engine',.8)};runs=[]
+    BED={'japan':('ambience',.7),'spain':('city',.5),'amerika':('city',.8),'pilipinas':('city',.7),'dagat':('ambience',.6),'kubyerta':('ambience',.6),'heaven':('heaven',.55),'condo':('city',.8),'dark':('city',.12),'room':('city',.35),'pop':('city',.1),'road':('city',.5),'stadium':('crowd',.6),'crowd':('crowd',1.3),'magic':('magicbed',.8),'board':('magicbed',.8),'hell':('hellbed',1),'shout':('magicbed',.3),'forest':('ambience',.7),'isla':('ambience',.7),'court':('ambience',.5),'gameshow':('crowd',.22),'manonood':('crowd',.35),'mundo':('magicbed',.7),'isip':('magicbed',.6),'langitkalsada':('ambience',.7),'simbahan':('ambience',.35),'kampo':('ambience',.8),'ospital':('ambience',.5),'engine':('engine',.8)};runs=[]
     for a,b,s in d['amb']:
         if runs and runs[-1][2]==s: runs[-1][1]=b
         else: runs.append([a,b,s])

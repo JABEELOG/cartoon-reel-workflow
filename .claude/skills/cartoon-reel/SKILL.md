@@ -27,6 +27,8 @@ Fill in `lines.json`. Every line has `id`, `who`, `text` (exact script words, sh
 
 Run `python3 tools/voice.py NAME`. It makes two takes of each passage, checks every word, cuts the lines and makes the lip sync. Use `--draft` first when the pictures are not planned yet, because it costs nothing.
 
+**Credits:** each take costs about one ElevenLabs credit per character. Before a second round of takes, add up what the queued scripts still need. One or two takes each for every script is better than many takes for the first ones. Use `lock` and `tempo` (see `docs/STORYBOARD.md`) to keep a good take.
+
 If the user wants to judge the voice first, send the mp3 and stop there. If you cannot listen yourself, say so, and run `tools/transcribe.py` to confirm the words.
 
 ## 3. Pictures

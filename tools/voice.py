@@ -1,8 +1,9 @@
 """Voice over + word timing + lip sync keys.
   python3 tools/voice.py my-story --draft   silent, estimated timing (free, no key needed)
   python3 tools/voice.py my-story           real voice from ElevenLabs (uses your credits)
-Reads script.txt and lines.json, writes voice/*.mp3 and voice.json."""
-import base64,json,os,re,subprocess,sys,urllib.error,urllib.request
+Reads script.txt and lines.json, writes voice/*.mp3 and voice.json.
+In a passage of lines.json: "take" chooses a take, "lock": true keeps it (no new credits), "tempo": 1.08 makes it 8% faster."""
+import base64,json,os,re,subprocess,sys,time,urllib.error,urllib.request
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from common import config,story,pcm,cache
@@ -50,15 +51,20 @@ else:
     S=dict(P.get('voice',{}));model=S.pop('model','eleven_v4');lang=S.pop('language','fil');takes=S.pop('takes',2);C=cache(D.name)
     def gen(a):
         i,t=a;say=' '.join(l.get('say',l['text']) for l in P['passages'][i]['lines']);body={'text':say,'model_id':model,'language_code':lang,'seed':21+t,'voice_settings':S};f=C/f'p{i}_{t}.json'
+        if f.exists() and P['passages'][i].get('lock'): return      # a chosen take is kept as it is
         if f.exists() and json.loads(f.read_text('utf8')).get('ask')==[V,body]: return
         r=urllib.request.Request(f'https://api.elevenlabs.io/v1/text-to-speech/{V}/with-timestamps?output_format=mp3_44100_128',json.dumps(body).encode(),{'xi-api-key':key,'Content-Type':'application/json'})
-        try: d=json.load(urllib.request.urlopen(r,timeout=90))
-        except urllib.error.HTTPError as e: sys.exit(f'ElevenLabs said {e.code}: {e.read().decode()[:300]}')
+        for n in range(8):
+            try: d=json.load(urllib.request.urlopen(r,timeout=90));break
+            except urllib.error.HTTPError as e:
+                if e.code!=429 or n==7: sys.exit(f'ElevenLabs said {e.code}: {e.read().decode()[:300]}')
+                time.sleep(3+2*n)      # too many at once: wait and try again
         d['ask']=[V,body];f.write_text(json.dumps(d),'utf8');(C/f'p{i}_{t}.mp3').write_bytes(base64.b64decode(d['audio_base64']))
-    with ThreadPoolExecutor(2) as ex: list(ex.map(gen,[(i,t) for i in range(len(P['passages'])) for t in range(takes)]))      # 2 at a time keeps within the usual limit
-    N=len(P['passages']);TK=[p.get('take',0) for p in P['passages']];A=[pcm(C/f'p{i}_{TK[i]}.mp3') for i in range(N)];top=max(np.abs(x).max() for x in A)
+    with ThreadPoolExecutor(2) as ex: list(ex.map(gen,[(i,t) for i,p in enumerate(P['passages']) for t in ([p.get('take',0)] if p.get('lock') else range(takes))]))      # 2 at a time keeps within the usual limit
+    N=len(P['passages']);TK=[p.get('take',0) for p in P['passages']];SP=[p.get('tempo',1) for p in P['passages']]
+    A=[pcm(C/f'p{i}_{TK[i]}.mp3',af=f'atempo={SP[i]}' if SP[i]!=1 else None) for i in range(N)];top=max(np.abs(x).max() for x in A)
     for i,p in enumerate(P['passages']):
-        al=json.loads((C/f'p{i}_{TK[i]}.json').read_text('utf8'))['alignment'];C_=al['characters'];S0=al['character_start_times_seconds'];E0=al['character_end_times_seconds'];x=A[i]/top*.92
+        al=json.loads((C/f'p{i}_{TK[i]}.json').read_text('utf8'))['alignment'];C_=al['characters'];S0=[t/SP[i] for t in al['character_start_times_seconds']];E0=[t/SP[i] for t in al['character_end_times_seconds']];x=A[i]/top*.92
         env=np.array([np.sqrt((x[j:j+441]**2).mean()) for j in range(0,len(x),441)]);pk=np.percentile(env,95);toks=[];cur=[];dep=0
         for j,c in enumerate(C_):
             if c=='[': dep=1

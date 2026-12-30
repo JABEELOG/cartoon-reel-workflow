@@ -70,7 +70,9 @@ ch: t => [['juan', [[0, 'Walk'], [.9, 'Startled']], x, y, z, turn]]
 | `gas: { p: [0, .8, -.3], len: 1 }` | A green cloud |
 | `fruit: t => [['ubas', { p: [0, 0, 2] }]]` | Props from the list in CAST-SETS-SOUNDS.md. `s` is size, `r` is turn. For fruit, `n: 7` makes a tray with 7 left, and `h` puts it on a stool that high |
 | `badge: t => '3'` | A big number or word at the top. It jumps when it changes |
-| `cry: 'juan'` | Fountains of tears |
+| `cry: 'juan'` | Fountains of tears. A list works too: `cry: ['juan', 'hapon']` |
+| `hold: { juan: ['telepono', [0, -.1, .03], [0, 1.2, 0]] }` | A prop in the left hand: name, place, turn |
+| `dim: t => 1` | Night |
 | `door: t => [1, 1.5]` | On the `ward` set: how much of the door is drawn (0 to 1), and its size |
 | `hit: .4` | On the `ward` set: when someone runs into the board |
 | `dust: [.5, [0, 0, 0]]` | A puff of dust: when and where |
@@ -78,6 +80,16 @@ ch: t => [['juan', [[0, 'Walk'], [.9, 'Startled']], x, y, z, turn]]
 ## A version with bleeps
 
 Put `"bleep": ["word"]` in `lines.json`. Words that start with it are covered by a beep in a second file, `NAME-clean.mp4`. The first file keeps the voice as it is.
+
+## A better voice take
+
+In `lines.json`, a passage can have:
+
+- `take: 2` uses take number 2. The first is 0.
+- `lock: true` keeps that take, so running the voice again costs no credits for it.
+- `tempo: 1.08` speaks 8% faster without changing the pitch.
+
+Every take uses ElevenLabs credits. When the credits are gone, `tools/voice.py NAME --draft` still makes a silent version, so you can draw the storyboard first.
 
 ## If something is wrong
 
